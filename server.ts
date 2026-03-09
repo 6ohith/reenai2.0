@@ -6,6 +6,7 @@ import Database from "better-sqlite3";
 import path from "path";
 import { fileURLToPath } from "url";
 import fetch from "node-fetch";
+import fs from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,6 +61,10 @@ async function startServer() {
   });
 
   app.use(express.json());
+
+  app.get("/api/ping", (req, res) => {
+    res.json({ status: "ok", time: new Date().toISOString() });
+  });
 
   // API Routes
   app.post("/api/login", (req, res) => {
@@ -148,8 +153,6 @@ async function startServer() {
     const data = await ghRes.json();
     res.json(data);
   });
-
-  // ... rest of existing API routes ...
 
   app.get("/api/rooms", (req, res) => {
     const rooms = db.prepare("SELECT * FROM rooms").all();
@@ -243,7 +246,7 @@ async function startServer() {
 
   const PORT = 3000;
   httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running at http://0.0.0.0:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
   });
 }
 
